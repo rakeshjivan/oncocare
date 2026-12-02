@@ -3,6 +3,8 @@
 // phone in the chair. It shows what the patient reported, the app's referenced
 // assessment and the plan options; the professional chooses, adds a note and a review
 // date, and signs. Only a signed plan reaches the patient's screens.
+import { APP_NAME, BREAST } from "../variant.js";
+import { bcClinNotes, bcLabel, soresRecord, BC_CLIN_REFS } from "../data/breast.js";
 import { unsureOf } from "../data/risk.js";
 import { teethRecord } from "../data/teeth.js";
 import { useMemo, useState } from "react";
@@ -96,7 +98,7 @@ export function ClinicianSheet({ profile, setProfile, entries, options, ctx, onC
     setProfile({ ...profile, clinBy: who, planDone: {}, clinPlan: { by: who, ts, review: addMonths(ts, months), note: note.trim(), items, topics } });
     setStep("done");
   };
-  const send = async () => setSent(await sendFindings(findingsText(profile, entries, profile.clinPlan), `Mouthkind findings${name ? ` for ${name}` : ""}`));
+  const send = async () => setSent(await sendFindings(findingsText(profile, entries, profile.clinPlan), `${APP_NAME} findings${name ? ` for ${name}` : ""}`));
 
   if (step === "confirm") return (
     <Sheet title="For a health professional" onClose={onClose}
@@ -142,6 +144,24 @@ export function ClinicianSheet({ profile, setProfile, entries, options, ctx, onC
             {al.includes("hb") && <li>Hydroxybenzoate (paraben) allergy: GC Dry Mouth Gel, GC Tooth Mousse™ and Tooth Mousse™ Plus are contraindicated.</li>}
             {dialysis && <li>On dialysis: fluid limit. Water advice is limited to "within your fluid limit".</li>}
           </ul>
+        </section>
+      )}
+
+      {BREAST && (
+        <section className="clin-sec" aria-label="Breast cancer treatment">
+          <h3>Breast cancer treatment</h3>
+          <p><b>Treatments (patient-reported):</b> {(profile.bcTx || []).map(bcLabel).filter(Boolean).join(", ") || "not given"}.</p>
+          {bcClinNotes(profile.bcTx || []).length > 0 && (
+            <details className="clin-bc" open>
+              <summary>Considerations for oral care</summary>
+              <ul>{bcClinNotes(profile.bcTx || []).map((n) => <li key={n.id}>{n.text}</li>)}</ul>
+              <Sources refs={[...new Set(bcClinNotes(profile.bcTx || []).flatMap((n) => BC_CLIN_REFS[n.id] || []))]} />
+            </details>
+          )}
+          {f.sores ? (<>
+            <p><b>Mouth sores check</b> ({fmtDate(f.sores.ts)}), patient-reported, not scored.</p>
+            <ul className="clin-teeth">{soresRecord(f.sores.answers).map((x) => <li key={x.q}>{x.text} <b>{x.label}</b></li>)}</ul>
+          </>) : <p>Mouth sores check not done.</p>}
         </section>
       )}
 

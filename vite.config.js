@@ -16,9 +16,9 @@ export default defineConfig({
       registerType: "autoUpdate", // new versions install themselves on next open
       includeAssets: ["favicon.svg", "apple-touch-icon.png"],
       manifest: {
-        name: base.includes("/testing/") ? "Mouthkind: Dry Mouth Tracker (Testing)" : "Mouthkind: Dry Mouth Tracker",
-        short_name: base.includes("/testing/") ? "MK Testing" : "Mouthkind",
-        description: "Check your dry mouth, track saliva pH and get a personal plan to protect your teeth.",
+        name: "Breast Cancer and Oral Care",
+        short_name: "Oral Care",
+        description: "Look after your mouth during breast cancer treatment: what to expect, a mouth diary, and a plan from your dentist or treatment team.",
         theme_color: "#ffffff",
         background_color: "#ffffff",
         display: "standalone",

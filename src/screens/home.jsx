@@ -1,4 +1,6 @@
 import { expectFor, expectLabel } from "../data/expect.js";
+import { APP_NAME, BREAST } from "../variant.js";
+import { bcExpectFor, bcExpectLabel } from "../data/breast.js";
 import { Icon } from "../components/ui.jsx";
 import { BrandMark } from "../components/brandMark.jsx";
 import { phColor, sipLevel } from "../data/clinical.js";
@@ -166,7 +168,7 @@ export function Home({ profile, entries, prefs, open, go, plan = [], setup, onSe
   const expectCard = cancer && clin ? (
     <button type="button" className="expect-card tone-lilac" onClick={() => open("journey")}>
       <span className="expect-icon" aria-hidden="true"><Icon name="calendar" size={24} /></span>
-      <span><strong>What to expect with {expectLabel(expectFor(profile.treatments))}</strong>
+      <span><strong>What to expect with {BREAST ? bcExpectLabel(bcExpectFor(profile.bcTx || [])) : expectLabel(expectFor(profile.treatments))}</strong>
         <em>Before, during and after treatment, and what helps</em></span>
       <Icon name="chev" size={18} />
     </button>
@@ -175,7 +177,7 @@ export function Home({ profile, entries, prefs, open, go, plan = [], setup, onSe
     <div className="screen home5">
       <header className="brand-head">
         <div className="brand-row">
-          <p className="brand"><BrandMark size={24} />Mouthkind {IS_TESTING && <span className="test-badge">Testing</span>}</p>
+          <p className="brand"><BrandMark size={24} />{APP_NAME} {IS_TESTING && <span className="test-badge">Testing</span>}</p>
           {onMe && <button type="button" className="me-avatar" onClick={onMe} aria-label="My details">{initial || <Icon name="user" size={20} />}</button>}
         </div>
         <h1 className="display hello-line" style={{ "--chars": greeting.length }}>{greeting}</h1>

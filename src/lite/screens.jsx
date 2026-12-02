@@ -1,6 +1,7 @@
 // ─── The compliant edition's own screens ──────────────────────────────────
 // Today, Records, Learn, the routine builder and the diary's "saved" note. Nothing here
 // predicts risk, interprets what's logged, chooses a treatment or names a brand.
+import { APP_NAME } from "../variant.js";
 import { useState } from "react";
 import { Icon, Sheet, Sources } from "../components/ui.jsx";
 import { BrandMark } from "../components/brandMark.jsx";
@@ -46,7 +47,7 @@ export function Today({ profile, entries, prefs, open, onMe, setup, routine, tic
   return (
     <div className="screen home5">
       <div className="brand-row">
-        <p className="brand"><BrandMark size={24} />Mouthkind {IS_TESTING && <span className="test-badge">Testing</span>}</p>
+        <p className="brand"><BrandMark size={24} />{APP_NAME} {IS_TESTING && <span className="test-badge">Testing</span>}</p>
         <button type="button" className="me-avatar" onClick={onMe} aria-label="My details">{initial || <Icon name="user" size={20} />}</button>
       </div>
       <h1 className="display">{greeting}</h1>
@@ -226,7 +227,7 @@ export function LiteSummary({ entries, profile, onClose }) {
       <article className="report2">
         <h1>Mouth diary and dry mouth records{fullName ? `: ${fullName}` : ""}</h1>
         {profile.dob && <p className="rep-meta">Date of birth {fmtDate(new Date(`${profile.dob}T00:00:00`).getTime())}</p>}
-        <p className="rep-meta">Prepared {fmtDate(Date.now())} with Mouthkind. Patient-reported, not interpreted.</p>
+        <p className="rep-meta">Prepared {fmtDate(Date.now())} with {APP_NAME}. Patient-reported, not interpreted.</p>
         <section><h2>Mouth diary (last 14 entries)</h2>
           {diary.length ? <div className="rep-scroll" tabIndex={0} role="region" aria-label="Mouth diary entries"><table><thead><tr><th>Date</th><th>Dryness</th><th>Pain</th><th>Eating</th><th>Sores</th><th>Teeth/gums</th></tr></thead>
             <tbody>{diary.map((d) => <tr key={d.id}><td>{fmtDate(d.ts)}</td><td>{yn(d.dryness)}</td><td>{yn(d.pain)}</td><td>{yn(d.eat)}</td><td>{yn(d.sores)}</td>

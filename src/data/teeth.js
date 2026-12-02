@@ -3,6 +3,7 @@
 // professional assesses decay and gum health in the chair. Three answers add the same
 // general line for everyone who gives them ("Book in with a dentist").
 import { infoFor } from "./optionInfo.js";
+import { BREAST } from "../variant.js";
 
 export const TEETH_QUESTIONS = [
   { id: "dTeeth", type: "one", section: "Teeth and gums", text: "Do you have your own teeth?",
@@ -24,6 +25,9 @@ export const TEETH_QUESTIONS = [
     options: [{ v: "rare", label: "Rarely" }, { v: "daily", label: "Once a day" }, { v: "often", label: "More than once a day" }] },
   { id: "dVisit", type: "one", section: "Check-ups", text: "When did you last see a dentist?",
     options: [{ v: "year", label: "In the last year" }, { v: "two", label: "1 to 2 years ago" }, { v: "longer", label: "More than 2 years ago" }, { v: "never", label: "I don't remember, or never" }] },
+  // Breast cancer app: a dental check before treatment is the one thing every source asks for.
+  ...(BREAST ? [{ id: "dSince", type: "one", section: "Check-ups", text: "Have you had a dental check-up since your breast cancer diagnosis?",
+    options: [{ v: "yes", label: "Yes" }, { v: "booked", label: "Not yet, but it's booked" }, { v: "no", label: "No" }] }] : []),
 ];
 
 export const teethQuestions = (a = {}) => TEETH_QUESTIONS.filter((q) => !q.when || q.when(a));

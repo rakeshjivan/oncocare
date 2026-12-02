@@ -10,6 +10,7 @@ export const TOPIC_TONE = {
   sleep: "lilac", habits: "lilac", swallow: "lilac",
   acid: "rose", sore: "rose", pregnancy: "rose", menopause: "rose",
   help: "red",
+  bcdentist: "peach", bchormone: "rose", bcbone: "lilac",
 };
 const TONES = ["blue", "green", "amber", "peach", "lilac", "rose"];
 export const topicTone = (id, i = 0) => TOPIC_TONE[id] || TONES[i % TONES.length];

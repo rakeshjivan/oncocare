@@ -8,6 +8,8 @@ import { STAGES, TREATMENTS } from "../data/journey.js";
 import { infoFor } from "../data/optionInfo.js";
 import { GENDERS, ageFrom } from "../data/person.js";
 import { theirs } from "../lib/voice.js";
+import { APP_NAME, BREAST } from "../variant.js";
+import { BC_TREATMENTS, BC_TX_INFO, genericTx, hasCycles } from "../data/breast.js";
 
 export const SITUATIONS = [
   { v: "cancer", label: "I'm having, or have had, cancer treatment" },
@@ -18,28 +20,29 @@ export const SITUATIONS = [
 
 /** First run: who it's for, what brings them here, and (for cancer care) their treatment. Everything can be changed later in Me. */
 export function Welcome({ profile, onDone }) {
-  const [p, setP] = useState({ ...profile });
+  // The breast cancer app skips "What brings you here?": everyone is in cancer care.
+  const [p, setP] = useState({ ...profile, ...(BREAST ? { situation: ["cancer"] } : {}) });
   const [step, setStep] = useState(0);
   const set = (x) => setP({ ...p, ...x });
   const cancer = (p.situation || []).includes("cancer");
   // The treatment team's 24-hour number is asked once, in the Care team numbers step of setup.
-  const steps = ["who", "about", "why", ...(cancer ? ["tx", "dates"] : [])];
+  const steps = BREAST ? ["who", "about", "tx", "dates"] : ["who", "about", "why", ...(cancer ? ["tx", "dates"] : [])];
   const at = steps[step];
   const last = step === steps.length - 1;
   const finish = () => onDone({ ...p, onboarded: true });
   const next = () => (last ? finish() : setStep(step + 1));
   const rt = (p.treatments || []).includes("rt_hn");
-  const chemo = (p.treatments || []).some((t) => t === "chemo" || t === "transplant");
+  const chemo = BREAST ? hasCycles(p.bcTx || []) : (p.treatments || []).some((t) => t === "chemo" || t === "transplant");
 
   // No Skip in the welcome questions: each screen needs an answer (dates stay optional).
   const canNext = at === "who" ? p.carer != null : at === "why" ? (p.situation || []).length > 0
-    : at === "tx" ? (p.treatments || []).length > 0 : at === "dates" ? p.stage != null : true;
+    : at === "tx" ? (BREAST ? (p.bcTx || []).length > 0 : (p.treatments || []).length > 0) : at === "dates" ? p.stage != null : true;
   // The patient's details. For a carer, firstName is the person they care for.
   const setName = (v) => set({ firstName: v, name: v, ...(p.carer ? { carerFor: v } : {}) });
   // A carer's screens name the person they care for ("What brings Margaret here?").
   const them = p.carer ? (p.firstName || p.carerFor || "").trim() || null : null;
   return (
-    <div className="welcome" role="dialog" aria-modal="true" aria-label="Welcome to Mouthkind: Dry Mouth Tracker">
+    <div className="welcome" role="dialog" aria-modal="true" aria-label={BREAST ? `Welcome to ${APP_NAME}` : "Welcome to Mouthkind: Dry Mouth Tracker"}>
       <div className="welcome-in">
         <div className="welcome-top">
           {step > 0 ? <button className="icon-btn" onClick={() => setStep(step - 1)} aria-label="Back"><Icon name="back" /></button> : <span />}
@@ -49,10 +52,10 @@ export function Welcome({ profile, onDone }) {
 
         {at === "who" && (<>
           <div className="welcome-hero" aria-hidden="true"><BrandMark size={76} /></div>
-          <p className="brand welcome-brand">Mouthkind</p>
-          <h1 className="display">Keep track of a dry mouth.</h1>
-          <p className="lede">Record how your mouth feels, keep your results in one place, and share them with a health professional. Everything stays on this phone.</p>
-          <h2 className="q welcome-q">Who is using Mouthkind?</h2>
+          <p className="brand welcome-brand">{APP_NAME}</p>
+          <h1 className="display">{BREAST ? "Look after your mouth during breast cancer treatment." : "Keep track of a dry mouth."}</h1>
+          <p className="lede">{BREAST ? "Know what to expect for your treatment, record how your mouth feels, and share it with your dentist and treatment team. Everything stays on this phone." : "Record how your mouth feels, keep your results in one place, and share them with a health professional. Everything stays on this phone."}</p>
+          <h2 className="q welcome-q">{BREAST ? "Who is using this app?" : "Who is using Mouthkind?"}</h2>
           <Pick options={[{ v: false, label: "Me" }, { v: true, label: "Someone I care for" }]} value={p.carer}
             onPick={(v) => set({ carer: v, ...(v ? { carerFor: p.firstName || p.carerFor || "" } : {}) })} />
         </>)}
@@ -88,7 +91,13 @@ export function Welcome({ profile, onDone }) {
           <TickRows options={p.carer ? SITUATIONS.map((o) => ({ ...o, label: theirs(o.label) })) : SITUATIONS} value={p.situation || []} onChange={(v) => set({ situation: v })} />
         </>)}
 
-        {at === "tx" && (<>
+        {at === "tx" && BREAST && (<>
+          <h2 className="q">{p.carer ? `Which breast cancer treatments is ${them || "the person you care for"} having, or due to have?` : "Which breast cancer treatments are you having, or due to have?"}</h2>
+          <p className="lede tight">Tick all that apply, including ones that have finished. You can change this later in Me.</p>
+          <TickRows options={BC_TREATMENTS} value={p.bcTx || []} info={(o) => BC_TX_INFO[o.v]} onChange={(v) => set({ bcTx: v, treatments: genericTx(v) })} />
+        </>)}
+
+        {at === "tx" && !BREAST && (<>
           <h2 className="q">{p.carer ? `Which treatments has ${them || "the person you care for"} had, are they having or are they due to have?` : "Which treatments have you had, are having or are due to have?"}</h2>
           <p className="lede tight">Tick all that apply.</p>
           <TickRows options={TREATMENTS} value={p.treatments || []} info={(o) => infoFor("tx", o.v)} onChange={(v) => set({ treatments: v })} />

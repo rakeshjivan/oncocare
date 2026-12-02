@@ -1,4 +1,4 @@
-// ─── Mouthkind, clinician-in-the-loop (TGA option 3) ───────────────────────
+// ─── Mouthkind (and its breast cancer variant), clinician-in-the-loop (TGA option 3) ───────────────────────
 // The full app's engine, unchanged, with its output moved to a clinician view:
 //  • Patient side: questionnaires, the dry mouth assessment (score and band), a mouth
 //    diary with fixed safety lines on the red-flag questions, pH and jaw records, the care
@@ -45,6 +45,8 @@ import { ClinicianSheet, PlanFrom } from "./Clinician.jsx";
 import { dryFactors, findingsText, sendFindings } from "./findings.js";
 import { denturesFrom, teethQuestions, teethRecord } from "../data/teeth.js";
 import { infoFor } from "../data/optionInfo.js";
+import { APP_NAME, BREAST } from "../variant.js";
+import { soresQuestions, soresRecord } from "../data/breast.js";
 
 const TABS = [
   { id: "home", label: "Today", icon: "home" },
@@ -54,11 +56,13 @@ const TABS = [
   { id: "shop", label: "Shop", icon: "cart" },
 ];
 
-export const PURPOSE = "Mouthkind supports registered health professionals to assess dry mouth in their patients and to choose a mouth care plan, using referenced, published criteria that the professional can review. Patients use it to complete questionnaires and a symptom diary, record saliva pH, keep their care team's contacts, read general information, and follow the plan their professional has chosen. It does not diagnose, and it does not replace the professional's judgement.";
+export const PURPOSE = BREAST
+  ? "Breast Cancer and Oral Care supports registered health professionals to assess dry mouth and mouth sores in people having breast cancer treatment, and to choose a mouth care plan, using referenced, published criteria that the professional can review. Patients use it to complete questionnaires and a symptom diary, record saliva pH, keep their care team's contacts, read general information about their treatment and their mouth, and follow the plan their professional has chosen. It does not diagnose, and it does not replace the professional's judgement or their treatment team's advice."
+  : "Mouthkind supports registered health professionals to assess dry mouth in their patients and to choose a mouth care plan, using referenced, published criteria that the professional can review. Patients use it to complete questionnaires and a symptom diary, record saliva pH, keep their care team's contacts, read general information, and follow the plan their professional has chosen. It does not diagnose, and it does not replace the professional's judgement.";
 
 const ABOUT = (
   <details className="panel about">
-    <summary><h2 className="panel-title">About Mouthkind</h2><Icon name="chev" size={18} /></summary>
+    <summary><h2 className="panel-title">About {APP_NAME}</h2><Icon name="chev" size={18} /></summary>
     <p><strong>What it's for.</strong> {PURPOSE}</p>
     <p><strong>How the questions work.</strong> Your answers stay on this phone until you show or send them. A dentist or another health professional uses them to choose your plan. The dry mouth assessment is five questions from the Summated Xerostomia Inventory, a validated measure of dry mouth symptoms (Thomson et al. 2011), added up by its fixed rules to a score from 5 to 15. Your first one is your baseline, and later ones are compared with it.</p>
     <p><strong>Where the information comes from.</strong> Guidelines and studies are listed under "Sources" on each topic.</p>
@@ -85,7 +89,20 @@ function SavedForDentist({ entry, onClose, onRedo, next, what, who }) {
       {/* How to share them is said once, at the end of setup and on the hand-over page. */}
       {x && <DryFactors x={x} who={who} />}
       {entry?.kind === "teeth" && <TeethRec answers={entry.answers} who={who} />}
+      {entry?.kind === "sores" && <SoresRec answers={entry.answers} who={who} />}
     </Sheet>
+  );
+}
+
+// The mouth sores check: the answers as given, and the same safety line for everyone.
+function SoresRec({ answers, who }) {
+  const rows = soresRecord(answers);
+  return (
+    <section className="dryrec" aria-label="Mouth sores check">
+      <h3 className="list-h first">{who ? `${who}'s answers` : "Your answers"}</h3>
+      <div className="dryrec-g"><ul>{rows.map((x) => <li key={x.q}><small className="dryrec-q">{about(x.text, who)}</small><strong>{x.label}</strong></li>)}</ul></div>
+      <p className="teeth-book"><Icon name="alert" size={18} /> Call your treatment team the same day if {who ? `${who} can't` : "you can't"} eat or drink, the pain is getting worse, or the mouth bleeds. A temperature of 38°C or more during chemotherapy is an emergency.</p>
+    </section>
   );
 }
 
@@ -191,6 +208,7 @@ export default function AppClin() {
   // The engine, as in the full app: it feeds the clinician view only.
   const risk = latestOf(entries, "risk");
   const teeth = latestOf(entries, "teeth");
+  const sores = latestOf(entries, "sores");
   const riskR = risk && scoreRisk(risk.answers);
   const latestSip = sipReadings(entries).at(-1)?.sip ?? null;
   const phLevel = phPattern(phReadings(entries)).level;
@@ -201,7 +219,7 @@ export default function AppClin() {
   // answers saved by an older version are left out.
   const view = useMemo(() => entries.filter((e) => e.kind !== "decay"), [entries]);
   const careCtx = careContext({ factors: riskR?.factors, recorded: riskR?.recorded, sip: latestSip, ph: phLevel, risk: riskR?.band.id || null, decay: null,
-    cancer: inCancerCare(profile), tx: profile.treatments || [], active: activeTreatment(profile) });
+    cancer: inCancerCare(profile), tx: [...(profile.treatments || []), ...(BREAST ? profile.bcTx || [] : [])], active: activeTreatment(profile) });
   const daily = latestOf(entries, "daily");
   const showWelcome = !profile.onboarded && !entries.length;
   const model = useMemo(() => buildModel({ profile, entries: view }), [profile, view]);
@@ -228,7 +246,7 @@ export default function AppClin() {
   const onTick = (id) => addEntry(tickEntry(entries, routine, id));
   const whyItem = whyId && plan.find((i) => i.id === whyId);
   const lastSip = [...entries].filter((e) => e.sip != null && e.kind !== "risk").sort((a, b) => b.ts - a.ts)[0];
-  const send = () => sendFindings(findingsText(profile, view, signed, { patient: true }), "My Mouthkind answers");
+  const send = () => sendFindings(findingsText(profile, view, signed, { patient: true }), `My ${APP_NAME} answers`);
   // Today's tiles: the six things people come back for.
   const lastPh = [...entries].filter((e) => e.ph != null).sort((a, b) => b.ts - a.ts)[0];
   const every = prefs.sipEvery || 7;
@@ -238,7 +256,7 @@ export default function AppClin() {
   const tiles = (<>
     <button type="button" className="tt t-sip" onClick={() => open("sip")}><Icon name="chart" size={24} /><strong>{who ? `${who}'s` : "My"} dry mouth assessment</strong><em>{lastSip ? (sipDue.due ? "Due now" : dueWords(sipDue)) : `5 questions, ${freqFor(every).short}`}</em></button>
     <button type="button" className="tt t-ph" onClick={() => open("ph")}><Icon name="drop" size={24} /><strong>Check {who ? `${who}'s` : "my"} saliva pH</strong><em>{lastPh ? (phDue.due ? "Due now" : dueWords(phDue)) : "2 minutes, with a strip"}</em></button>
-    <button type="button" className="tt t-learn" onClick={() => open(risk ? "riskresult" : "risk")}><Icon name="list" size={24} /><strong>What can affect {who ? `${who}'s` : "my"} dry mouth</strong><em>{fx ? factorShort(fx) : "About 2 minutes"}</em></button>
+    <button type="button" className="tt t-learn" onClick={() => open(risk ? "riskresult" : "risk")}><Icon name="list" size={24} /><strong>{BREAST ? `${who ? `${who}'s` : "My"} health and medicines` : <>What can affect {who ? `${who}'s` : "my"} dry mouth</>}</strong><em>{fx ? factorShort(fx) : "About 3 minutes"}</em></button>
   </>);
   const top = signed ? <PlanFrom plan={signed} onOpen={() => setSheet("clinician")} onSee={() => go("plan")} onTeam={() => setSheet("forteam")} />
     : (
@@ -260,7 +278,8 @@ export default function AppClin() {
         {tab === "plan" && <PlanPage ctx={careCtx} plan={plan} profile={profile} setProfile={setProfile} open={open} setup={building ? setup : null} onSetup={continueSetup}
           onShop={() => go("shop")} onSend={send} clin={{ plan: signed, onOpen: () => setSheet("clinician") }} />}
         {tab === "tracker" && <Records entries={view} open={open} onDelete={delEntries} tiles={[
-          { id: "risk", cls: "t-learn", icon: "list", title: "What can affect my dry mouth", sub: risk ? `Medicines, health and habits, ${fmtDate(risk.ts)}` : "Medicines, health and habits. About 2 minutes", onTap: () => open(risk ? "riskresult" : "risk") },
+          { id: "risk", cls: "t-learn", icon: "list", title: BREAST ? "My health and medicines" : "What can affect my dry mouth", sub: risk ? `Medicines, health and habits, ${fmtDate(risk.ts)}` : "Medicines, health and habits. About 2 minutes", onTap: () => open(risk ? "riskresult" : "risk") },
+          ...(BREAST ? [{ id: "sores", cls: "t-log", icon: "heart", title: "Mouth sores check", sub: sores ? `Saved ${fmtDate(sores.ts)}` : "Soreness, ulcers and taste. About 1 minute", onTap: () => open(sores ? "soresresult" : "sores") }] : []),
           { id: "teeth", cls: "t-teeth", icon: "tooth", title: "Your teeth and gums", sub: teeth ? `Saved ${fmtDate(teeth.ts)}` : "Sensitivity, gums, brushing and diet. About 2 minutes", onTap: () => open(teeth ? "teethresult" : "teeth") },
         ]} />}
         {tab === "me" && <Me profile={profile} setProfile={setProfile} prefs={prefs} setPrefs={setPrefs} open={open} onErase={erase} about={ABOUT} />}
@@ -274,12 +293,17 @@ export default function AppClin() {
         ))}
       </nav>
 
-      {sheet === "risk" && <RiskFlow last={risk} model={{ ...dryModel(fromProfile), Result: (p) => <SavedForDentist {...p} who={who} what="What can affect your dry mouth" /> }} who={who} next={next} onClose={close} onSave={addEntry} />}
+      {sheet === "risk" && <RiskFlow last={risk} model={{ ...dryModel(fromProfile), ...(BREAST ? { title: who ? `${who}'s health and medicines` : "Your health and medicines" } : {}), Result: (p) => <SavedForDentist {...p} who={who} what={BREAST ? "Health and medicines" : "What can affect your dry mouth"} /> }} who={who} next={next} onClose={close} onSave={addEntry} />}
       {sheet === "teeth" && <RiskFlow last={teeth} who={who} next={next} onClose={close}
         onSave={(e) => { addEntry(e); const d = denturesFrom(e.answers); if (d) setProfile({ ...profile, fu: { ...(profile.fu || {}), dentures: { v: d, ts: e.ts } } }); }}
         model={{ title: who ? `${who}'s teeth and gums` : "Your teeth and gums", draftKey: "teethDraft", questions: (a) => teethQuestions(a), info: (q, o) => infoFor(q.id, o.v),
           entry: (a, id) => ({ id: id || `t_${Date.now()}`, ts: Date.now(), kind: "teeth", answers: { ...a } }),
           Result: (p) => <SavedForDentist {...p} who={who} what="Teeth and gums" /> }} />}
+      {sheet === "sores" && <RiskFlow last={sores} who={who} next={next} onClose={close} onSave={addEntry}
+        model={{ title: "Mouth sores check", draftKey: "soresDraft", questions: (a) => soresQuestions(a),
+          entry: (a, id) => ({ id: id || `m_${Date.now()}`, ts: Date.now(), kind: "sores", answers: { ...a } }),
+          Result: (p) => <SavedForDentist {...p} who={who} what="Mouth sores check" /> }} />}
+      {sheet === "soresresult" && sores && <SavedForDentist entry={sores} who={who} what="Mouth sores check" onClose={close} onRedo={() => setSheet("sores")} />}
       {sheet === "teethresult" && teeth && <SavedForDentist entry={teeth} who={who} what="Teeth and gums" onClose={close} onRedo={() => setSheet("teeth")} />}
       {sheet === "riskresult" && risk && <SavedForDentist entry={risk} who={who} what="What can affect your dry mouth" onClose={close} onRedo={() => setSheet("risk")} />}
       {sheet === "freq" && (

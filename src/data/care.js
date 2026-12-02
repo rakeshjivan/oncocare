@@ -10,6 +10,8 @@
 //   ctx.cancer — in cancer care (from the welcome / Me)
 //   ctx.tx     — treatments (rt_hn, chemo, transplant, immuno, rai, surgery)
 //   ctx.active — having treatment now or just finished
+import { BREAST } from "../variant.js";
+import { BC_TOPICS } from "./breast.js";
 
 const has = (ctx, ...ids) => ids.some((i) => ctx.f.has(i));
 const tx = (c, ...t) => t.some((x) => (c.tx || []).includes(x));
@@ -386,6 +388,9 @@ export const CARE_TOPICS = [
     refs: ["niceRecall", "featherstone2021", "gcSalivaCheck"],
   },
 ];
+
+// The breast cancer app adds its own topics.
+if (BREAST) CARE_TOPICS.push(...BC_TOPICS);
 
 /** Build the context `forYou` needs from saved results and the person's situation. */
 export function careContext({ factors = [], recorded = [], sip = null, ph = "none", risk = null, decay = null, cancer = false, tx = [], active = false }) {

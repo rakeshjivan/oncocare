@@ -1,4 +1,5 @@
 // ─── Questions for my team: the shareable list ─────────────────────────────
+import { APP_NAME } from "../variant.js";
 /** The list as plain text: still to ask first, then the ones already asked. */
 export function questionsText(profile) {
   const qs = profile.ownQuestions || [], asked = profile.asked || [];
@@ -12,6 +13,6 @@ export function questionsText(profile) {
     ...(todo.length ? ["To ask:", ...todo.map((q, i) => `${i + 1}. ${q}`)] : []),
     ...(done.length ? ["", "Already asked:", ...done.map((q) => `✓ ${q}`)] : []),
     "",
-    "From the Mouthkind app",
+    `From the ${APP_NAME} app`,
   ].join("\n");
 }

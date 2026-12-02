@@ -1,3 +1,4 @@
+import { APP_NAME } from "../variant.js";
 import { useState } from "react";
 import { Gauge, Icon, PhInput, Sheet, Sources } from "../components/ui.jsx";
 import { Pick, ScoreScale, scoreTone } from "../components/kit.jsx";
@@ -32,7 +33,7 @@ export function Reminder({ every, onClose }) {
         <h2 className="q">{done ? "Open the file to add it" : `A reminder ${f.short === "daily" ? "every morning" : f.label.toLowerCase()}`}</h2>
         <p className="lede">{done
           ? "Your phone or computer will offer to add it to your calendar. It repeats at 9 am, " + f.label.toLowerCase() + "."
-          : "This adds a repeating 9 am reminder to the calendar on your phone or computer. When Mouthkind is on the App Store, it will remind you itself."}</p>
+          : `This adds a repeating 9 am reminder to the calendar on your phone or computer. When ${APP_NAME} is on the App Store, it will remind you itself.`}</p>
       </div>
     </Sheet>
   );

@@ -2,7 +2,14 @@ import { useEffect, useRef, useState } from "react";
 import { milkAllergic, milkFree } from "../data/allergy.js";
 import { Icon, Sheet, Sources } from "../components/ui.jsx";
 import { hasTx, inCancerCare, journey } from "../data/journey.js";
-import { MUCOSITIS, expectFor, showMucositis } from "../data/expect.js";
+import { MUCOSITIS as MUCO_ALL, expectFor as expectAll, showMucositis as showMucoAll } from "../data/expect.js";
+import { BREAST } from "../variant.js";
+import { BC_MUCOSITIS, bcExpectFor, bcShowMucositis } from "../data/breast.js";
+// The breast cancer app shows its own treatments and its own mouth sores box.
+const MUCOSITIS = BREAST ? BC_MUCOSITIS : MUCO_ALL;
+const txOf = (p) => (BREAST ? p.bcTx || [] : p.treatments);
+const expectFor = (ids) => (BREAST ? bcExpectFor(ids) : expectAll(ids));
+const showMucositis = (ids) => (BREAST ? bcShowMucositis(ids) : showMucoAll(ids));
 import { CallTeam } from "./daily.jsx";
 import { questionsText } from "../data/questions.js";
 
@@ -14,7 +21,7 @@ export function Journey(props) {
 /** General information for each treatment the person chose: before, during and after,
  *  what to watch for, and sources. The same for everyone having that treatment. */
 function Expect({ profile, onClose, openTool, onEdit }) {
-  const secs = expectFor(profile.treatments);
+  const secs = expectFor(txOf(profile));
   const [open, setOpen] = useState(secs[0]?.id);
   const s = secs.find((x) => x.id === open) || secs[0];
   const refs = [...new Set([...s.phases.flatMap((p) => p.items), ...s.watch].flatMap((x) => x.refs || []))];
@@ -22,7 +29,7 @@ function Expect({ profile, onClose, openTool, onEdit }) {
     <Sheet title="What to expect" onClose={onClose} footer={<button className="btn primary big" onClick={onClose}>Done</button>}>
       <h2 className="q">What to expect</h2>
       <p className="lede tight">What usually happens to the mouth with each treatment, and what helps. This is general information. Everyone is different, and your team knows your treatment best.</p>
-      {showMucositis(profile.treatments) && (
+      {showMucositis(txOf(profile)) && (
         <details className="muco tone-rose">
           <summary><span><strong>{MUCOSITIS.title}</strong><em>What it is, and what helps the soreness</em></span><Icon name="chev" size={18} /></summary>
           {MUCOSITIS.what.map((x) => <p key={x.t}>{x.t}</p>)}

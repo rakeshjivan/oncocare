@@ -59,13 +59,14 @@ test("AHPRA format: three letters and ten digits", () => {
 test("clinician setup: no tooth decay check, and a teeth and gums step after the assessment", () => {
   const st = setupState({ entries: [], profile: {}, openQs: 0, skip: ["decay"] });
   assert.ok(!st.steps.some((x) => x.id === "decay"));
-  assert.deepEqual(st.steps.map((x) => x.id), ["risk", "sip", "teeth", "team", "questions"]);
+  // Breast cancer app: health and medicines, dry mouth, mouth sores, then teeth and gums.
+  assert.deepEqual(st.steps.map((x) => x.id), ["risk", "sip", "sores", "teeth", "team", "questions"]);
 });
 
 test("teeth and gums: a record with no score, a book-in line, and the dentures answer carried over", async () => {
   const { teethRecord, teethQuestions, denturesFrom } = await import("../src/data/teeth.js");
   const { OPTION_INFO } = await import("../src/data/optionInfo.js");
-  assert.equal(teethQuestions({ dTeeth: "dentures" }).length, 4, "denture wearers skip the brushing questions");
+  assert.equal(teethQuestions({ dTeeth: "dentures" }).length, 5, "denture wearers skip the brushing questions (and are asked about a check-up since diagnosis)");
   const r = teethRecord({ dTeeth: "natural", dPain: ["sensitive"], dGums: "yes", dBrush: "once", dFluoride: "yes", dBetween: "never", dSugar: "often", dAcid: "rare", dVisit: "year" });
   assert.ok(r.book && r.rows.every((x) => x.info), "every answer has its explanation");
   assert.ok(!teethRecord({ dTeeth: "natural", dPain: [], dGums: "no", dVisit: "year" }).book);
@@ -168,4 +169,35 @@ test("Back closes the newest open sheet first, then falls back", async () => {
   listeners.popstate(); assert.deepEqual(closed, ["b"]);
   listeners.popstate(); assert.deepEqual(closed, ["b", "a"]);
   listeners.popstate(); assert.equal(fell, 1, "no sheet open: the fallback (back to Today) runs");
+});
+
+test("breast cancer app: treatments map to the app's general ones, and every reference exists", async () => {
+  const b = await import("../src/data/breast.js");
+  const { REFS } = await import("../src/data/references.js");
+  assert.deepEqual(b.genericTx(["bc_chemo", "bc_endo", "bc_bone"]).sort(), ["bone", "chemo", "other"]);
+  assert.deepEqual(b.genericTx(["bc_surgery"]), []);
+  const refs = [
+    ...Object.values(b.BC_EXPECT).flatMap((s) => [...s.phases.flatMap((p) => p.items), ...s.watch]),
+    ...b.BC_MUCOSITIS.what, ...b.BC_MUCOSITIS.help, b.BC_MUCOSITIS.tell,
+  ].flatMap((x) => x.refs || []);
+  for (const k of [...refs, ...b.BC_TOPICS.flatMap((t) => t.refs), ...Object.values(b.BC_CLIN_REFS).flat()]) assert.ok(REFS[k], k);
+  assert.ok(b.BC_TREATMENTS.every((x) => b.BC_TX_INFO[x.v]), "every treatment has its more-about text");
+  assert.ok(b.BC_TREATMENTS.every((x) => b.BC_EXPECT[x.v]), "every treatment has What to expect");
+});
+
+test("breast cancer app: no em dashes, and no product names or Shop links in cancer content", async () => {
+  const b = await import("../src/data/breast.js");
+  const { PRODUCTS } = await import("../src/data/products.js");
+  const text = JSON.stringify([b.BC_EXPECT, b.BC_MUCOSITIS, b.BC_TOPICS, b.BC_TX_INFO, b.SORES_QUESTIONS, b.BC_TREATMENTS]);
+  assert.ok(!text.includes("—"), "no em dashes");
+  for (const p of PRODUCTS) assert.ok(!text.includes(p.name), p.name);
+  assert.ok(!/shop/i.test(JSON.stringify([b.BC_EXPECT, b.BC_MUCOSITIS, b.BC_TOPICS])), "no Shop links");
+});
+
+test("breast cancer app: the mouth sores check is a record, with limits asked only when sore", async () => {
+  const { soresQuestions, soresRecord } = await import("../src/data/breast.js");
+  assert.equal(soresQuestions({ mSore: 0 }).length, 2);
+  assert.equal(soresQuestions({ mSore: 3 }).length, 3);
+  const r = soresRecord({ mSore: 2, mLimits: ["eat"], mSigns: [] });
+  assert.deepEqual(r.map((x) => x.label), ["Moderately sore", "Eating", "None of these"]);
 });

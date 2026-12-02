@@ -1,3 +1,4 @@
+import { BREAST } from "../variant.js";
 import { medicineById } from "./medicines.js";
 // ─── Dry Mouth Risk Score ──────────────────────────────────────────────────
 // A transparent points checklist of known risk factors for dry mouth
@@ -115,7 +116,7 @@ export const RISK_QUESTIONS = [
     ],
   },
   {
-    id: "conditions", type: "many", section: "Health", text: "Do you have any of these?", none: "None of these",
+    id: "conditions", type: "many", section: "Health", text: BREAST ? "Apart from breast cancer, do you have any of these?" : "Do you have any of these?", none: "None of these",
     options: [
       { v: "sjogren", label: "Sjögren's syndrome", pts: 35, major: true, why: "Sjögren's syndrome damages the glands that make saliva and tears.", refs: ["shiboski2017", "vonbultz2007"] },
       { v: "autoimmune", label: "Rheumatoid arthritis, lupus or scleroderma", pts: 6, why: "These conditions can affect the salivary glands, and are often linked with Sjögren's.", refs: ["vonbultz2007", "villa2015"] },

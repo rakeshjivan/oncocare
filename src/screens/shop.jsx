@@ -1,3 +1,4 @@
+import { APP_NAME } from "../variant.js";
 import { useEffect, useState } from "react";
 import { Icon, Sheet } from "../components/ui.jsx";
 import { PRODUCTS } from "../data/products.js";
@@ -130,7 +131,7 @@ export function Shop({ forYou = [], mineLabel = "Recommended for you", kind }) {
         );
       })}
       {/* Disclosure of interest, at the foot of the Shop only. */}
-      <p className="foot-note">Mouthkind developed by Rakesh Jivan, Scientific Affairs Manager, GC Australasia.</p>
+      <p className="foot-note">{APP_NAME} developed by Rakesh Jivan, Scientific Affairs Manager, GC Australasia.</p>
       {open && (
         <Sheet title={open.name} onClose={() => setOpenId(null)}>
           <p className="shop-statement">ALWAYS READ THE LABEL AND FOLLOW THE DIRECTIONS FOR USE.</p>

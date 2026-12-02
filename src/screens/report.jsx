@@ -1,5 +1,6 @@
 // Reporting a problem or side effect. The sponsor's adverse event route, and the TGA's.
 // Kept on its own screen, reached from Me and from the health professional view.
+import { APP_NAME } from "../variant.js";
 import { useState } from "react";
 import { Icon, Sheet } from "../components/ui.jsx";
 import { externalClick } from "../lib/external.js";
@@ -12,7 +13,7 @@ const GC_PHONE = "+61 2 9301 8200";
 
 /** Text to paste into a report: the app version and today's date, so a problem can be traced. */
 export const reportDetails = (now = new Date()) =>
-  `Mouthkind ${typeof __APP_VERSION__ !== "undefined" ? __APP_VERSION__ : ""} · ${now.toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric" })} · ${typeof navigator !== "undefined" ? navigator.userAgent : ""}`;
+  `${APP_NAME} ${typeof __APP_VERSION__ !== "undefined" ? __APP_VERSION__ : ""} · ${now.toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric" })} · ${typeof navigator !== "undefined" ? navigator.userAgent : ""}`;
 
 export function ReportProblem({ onClose, professional }) {
   const [copied, setCopied] = useState(false);

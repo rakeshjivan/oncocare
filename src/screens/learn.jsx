@@ -13,6 +13,7 @@ import { Icon, Sheet, Sources } from "../components/ui.jsx";
 import { CARE_TOPICS, topicSections } from "../data/care.js";
 import { milkAllergic, milkFree } from "../data/allergy.js";
 import { topicTone } from "../data/tones.js";
+import { BREAST } from "../variant.js";
 
 const byId = (id) => CARE_TOPICS.find((t) => t.id === id);
 const GUIDE = ["saliva", "teeth", "products"];
@@ -34,7 +35,13 @@ const CANCER_TILES = [
   { id: "swallow", label: "Hard to swallow", icon: "alert" },
   { id: "eating", label: "Eating when it's sore", icon: "leaf" },
   { id: "thrush", label: "White patches", icon: "info" },
-  { id: "rtlife", label: "Teeth after radiotherapy", icon: "tooth" },
+  ...(BREAST ? [] : [{ id: "rtlife", label: "Teeth after radiotherapy", icon: "tooth" }]),
+];
+// The breast cancer app leads with what's specific to breast cancer treatment.
+const BREAST_TILES = [
+  { id: "bcdentist", label: "Dentist before treatment", icon: "calendar" },
+  { id: "bchormone", label: "Hormone-blocking treatment", icon: "heart" },
+  { id: "bcbone", label: "Bone medicines and your jaw", icon: "shield" },
 ];
 // Shown only when the person's own answers include that situation (nothing before setup,
 // no pregnancy or menopause for men). The topics themselves are the same for everyone.
@@ -112,8 +119,18 @@ export function Learn({ ctx, profile, setProfile, suggested = [], suggestedLabel
   );
   return (
     <div className="learn">
+      {BREAST && (<>
+        <h2 className="list-h first">Breast cancer treatment and your mouth</h2>
+        <div className="lt-grid">{BREAST_TILES.map((x) => <Tile key={x.id} x={x} />)}</div>
+      </>)}
+
+      {BREAST && ctx.cancer && (<>
+        <h2 className="list-h">During cancer treatment</h2>
+        <div className="lt-grid">{CANCER_TILES.map((x) => <Tile key={x.id} x={x} />)}</div>
+      </>)}
+
       <section className="lg">
-        <div className="lg-h"><h2 className="list-h first">Start here</h2><span>{doneN} of {GUIDE.length} read</span></div>
+        <div className="lg-h"><h2 className={`list-h${BREAST ? "" : " first"}`}>{BREAST ? "Dry mouth: start here" : "Start here"}</h2><span>{doneN} of {GUIDE.length} read</span></div>
         <ol className="lg-steps">
           {GUIDE.map((id, i) => (
             <li key={id}>
@@ -132,7 +149,7 @@ export function Learn({ ctx, profile, setProfile, suggested = [], suggestedLabel
         <div className="lt-grid">{sugg.map((x, i) => <button key={x.id} type="button" className={`lt-tile mine tone-${topicTone(x.id, i)}`} onClick={() => openTopic(x.id)}><Icon name={x.icon} size={22} /><span>{x.title}</span></button>)}</div>
       </>)}
 
-      {ctx.cancer && (<>
+      {!BREAST && ctx.cancer && (<>
         <h2 className="list-h">During cancer treatment</h2>
         <div className="lt-grid">{CANCER_TILES.map((x) => <Tile key={x.id} x={x} />)}</div>
       </>)}

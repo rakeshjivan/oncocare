@@ -1,3 +1,4 @@
+import { BREAST } from "../variant.js";
 import { useState } from "react";
 import { Icon, Sheet, Sources } from "../components/ui.jsx";
 import { Pick } from "../components/kit.jsx";
@@ -213,7 +214,7 @@ export function SetupCard({ setup, onSetup, slim, clin, who }) {
         ? `Pick up where you left off. About ${setup.minsLeft} minute${setup.minsLeft === 1 ? "" : "s"} to go.`
         : `About 5 to 7 minutes. ${who ? `The answers help ${who}'s` : "Your answers help your"} dentist or health professional plan ${who ? "their" : "your"} care.`}</p>
       <button className="btn solid big" onClick={onSetup}>{setup.at ? "Continue" : "Start"}</button>
-      <p className="setup-warn"><strong>{who ? `This isn't a diagnosis. A dentist or health professional uses your answers to help guide ${who}'s plan to manage their dry mouth symptoms.` : "This isn't a diagnosis. A dentist or health professional uses your answers to help guide your plan to manage your dry mouth symptoms."}</strong></p>
+      <p className="setup-warn"><strong>{who ? `This isn't a diagnosis. A dentist or health professional uses your answers to help guide ${who}'s plan to look after ${BREAST ? "their mouth during treatment" : "their dry mouth symptoms"}.` : `This isn't a diagnosis. A dentist or health professional uses your answers to help guide your plan to ${BREAST ? "look after your mouth during treatment" : "manage your dry mouth symptoms"}.`}</strong></p>
     </section>
   );
   return (
@@ -228,7 +229,7 @@ export function SetupCard({ setup, onSetup, slim, clin, who }) {
         ))}
       </ol>
       <button className="btn primary big" onClick={onSetup}>{setup.at ? "Continue" : "Start"}</button>
-      <p className="setup-note">Step {setup.at + 1} of {setup.total} · about {setup.minsLeft} minute{setup.minsLeft === 1 ? "" : "s"} left. {clin ? "A dentist or health professional uses your answers to help guide your plan to manage your dry mouth symptoms." : "Your plan appears when you've finished."}</p>
+      <p className="setup-note">Step {setup.at + 1} of {setup.total} · about {setup.minsLeft} minute{setup.minsLeft === 1 ? "" : "s"} left. {clin ? `A dentist or health professional uses your answers to help guide your plan to ${BREAST ? "look after your mouth during treatment" : "manage your dry mouth symptoms"}.` : "Your plan appears when you've finished."}</p>
     </section>
   );
 }

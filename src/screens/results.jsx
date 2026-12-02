@@ -1,3 +1,4 @@
+import { APP_NAME } from "../variant.js";
 import { USED, usedDays, usedInsights } from "../data/used.js";
 import { GRADES, TEETH_FLAGS, painBand, teethFlags } from "../data/daily.js";
 import { useState } from "react";
@@ -197,7 +198,7 @@ export function Summary({ entries, profile, onClose }) {
       <article className="report2">
         <h1>Dry mouth and decay risk summary{fullName ? `: ${fullName}` : ""}</h1>
         {profile.dob && <p className="rep-meta">Date of birth {fmtDate(new Date(`${profile.dob}T00:00:00`).getTime())}</p>}
-        <p className="rep-meta">Prepared {fmtDate(Date.now())} with Mouthkind. Patient-reported.</p>
+        <p className="rep-meta">Prepared {fmtDate(Date.now())} with {APP_NAME}. Patient-reported.</p>
         <section>
           <h2>Dry mouth risk factors</h2>
           {r ? (<>

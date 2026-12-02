@@ -2,6 +2,8 @@
 // What the clinician view shows, written out so it can be emailed or shared. Nothing is
 // sent by the app: the phone's own share sheet or mail app does that, and only when the
 // person chooses to.
+import { APP_NAME, BREAST } from "../variant.js";
+import { bcClinNotes, bcLabel, soresRecord, BC_CLIN_REFS } from "../data/breast.js";
 import { RISK_GROUPS, RISK_QUESTIONS, fullAnswers, scoreRisk, unsureOf } from "../data/risk.js";
 import { medicineById } from "../data/medicines.js";
 import { teethRecord } from "../data/teeth.js";
@@ -52,7 +54,8 @@ export function findings(profile = {}, entries = []) {
   ].filter(Boolean));
   const jaws = entries.filter((e) => e.kind === "jaw" && e.fingers).sort((a, b) => a.ts - b.ts);
   const teeth = latest(entries, "teeth");
-  return { risk, r, teeth, sips, phs, pat: phPattern(phs), diary, recent, dryAvg: avg("dryness"), painAvg: avg("pain"), flags, jaws };
+  const sores = latest(entries, "sores");
+  return { risk, r, teeth, sores, sips, phs, pat: phPattern(phs), diary, recent, dryAvg: avg("dryness"), painAvg: avg("pain"), flags, jaws };
 }
 
 /** The findings as plain text, for an email or a message. */
@@ -62,7 +65,7 @@ export function findingsText(profile = {}, entries = [], plan = null, { patient 
   const f = findings(profile, entries);
   const L = [];
   const name = fullName(profile);
-  L.push(`${patient ? "My Mouthkind answers" : "Mouthkind findings"}${name ? ` for ${name}` : ""}`);
+  L.push(`${patient ? `My ${APP_NAME} answers` : `${APP_NAME} findings`}${name ? ` for ${name}` : ""}`);
   if (profile.dob) L.push(`Date of birth: ${fmtDate(new Date(`${profile.dob}T00:00:00`).getTime())}`);
   L.push(patient ? `Prepared ${fmtDate(Date.now())}. My own answers and records, for my dentist or care team.`
     : `Prepared ${fmtDate(Date.now())}. Patient-reported answers, with the app's referenced scoring. Decision support for health professionals; it does not replace clinical judgement.`, "");
@@ -99,6 +102,24 @@ export function findingsText(profile = {}, entries = [], plan = null, { patient 
   } else L.push("Not done.");
   L.push("");
 
+  if (BREAST) {
+    L.push(patient ? "MY BREAST CANCER TREATMENTS" : "BREAST CANCER TREATMENTS (patient-reported)");
+    L.push((profile.bcTx || []).map(bcLabel).filter(Boolean).join(", ") || "Not given.");
+    L.push("");
+    L.push(patient ? "MY MOUTH SORES CHECK" : "MOUTH SORES CHECK (patient-reported, not scored)");
+    if (f.sores) { L.push(`Answered ${fmtDate(f.sores.ts)}.`); soresRecord(f.sores.answers).forEach((x) => L.push(`- ${x.text} ${x.label}`)); }
+    else L.push("Not done.");
+    L.push("");
+    if (!patient) {
+      const notes = bcClinNotes(profile.bcTx || []);
+      if (notes.length) {
+        L.push("TREATMENT CONSIDERATIONS FOR ORAL CARE");
+        notes.forEach((n) => L.push(`- ${n.text} [${(BC_CLIN_REFS[n.id] || []).map((k) => REFS[k]?.short || k).join("; ")}]`));
+        L.push("");
+      }
+    }
+  }
+
   L.push("DRY MOUTH ASSESSMENT (Summated Xerostomia Inventory, 5 to 15)");
   if (f.sips.length) f.sips.slice(-8).forEach((s) => L.push(`- ${fmtDate(s.ts)}: ${s.sip}${patient ? "" : `, ${sipLevel(s.sip).label}`}${s.proxy ? " (asked by a carer)" : ""}`)); // the patient's own copy has no bands
   else L.push("None recorded.");
@@ -131,7 +152,7 @@ export function findingsText(profile = {}, entries = [], plan = null, { patient 
 }
 
 /** Share the findings with the phone's share sheet, or open an email. */
-export async function sendFindings(text, subject = "Mouthkind findings") {
+export async function sendFindings(text, subject = `${APP_NAME} findings`) {
   try {
     if (navigator.share) { await navigator.share({ title: subject, text }); return "shared"; }
   } catch (e) { if (e?.name === "AbortError") return "cancelled"; }

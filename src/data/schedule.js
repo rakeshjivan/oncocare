@@ -1,4 +1,5 @@
 // ─── How often to check, and when the next check is due ────────────────────
+import { APP_NAME } from "../variant.js";
 import { DAY } from "../lib/store.js";
 
 // The SIP-SCORE items carry no time frame of their own; the app adds one that
@@ -32,8 +33,8 @@ export function dueWords(n) {
  * its own notifications.
  */
 const ICS_KIND = {
-  sip: { uid: "sip", summary: "Mouthkind: dry mouth assessment", description: "Your dry mouth assessment (five quick questions), and a pH strip if you use them.", alarm: "Time for your dry mouth check" },
-  log: { uid: "log", summary: "Mouthkind: log your mouth today", description: "Dryness, pain and anything new. Under a minute: open Mouthkind and tap +.", alarm: "Time to log how your mouth feels" },
+  sip: { uid: "sip", summary: `${APP_NAME}: dry mouth assessment`, description: "Your dry mouth assessment (five quick questions), and a pH strip if you use them.", alarm: "Time for your dry mouth check" },
+  log: { uid: "log", summary: `${APP_NAME}: log your mouth today`, description: `Dryness, pain and anything new. Under a minute: open ${APP_NAME} and tap +.`, alarm: "Time to log how your mouth feels" },
 };
 export function reminderIcs(everyDays, hour = 9, from = Date.now(), kind = "sip") {
   const k = ICS_KIND[kind];

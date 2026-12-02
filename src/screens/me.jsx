@@ -1,3 +1,5 @@
+import { APP_NAME, BREAST } from "../variant.js";
+import { bcLabel } from "../data/breast.js";
 import { careContacts, openQuestionCount } from "../data/careTeam.js";
 import { useState } from "react";
 import { Icon } from "../components/ui.jsx";
@@ -47,11 +49,11 @@ export function Me({ profile, setProfile, prefs, setPrefs, open, onErase, about,
       <section className="panel">
         <h2 className="panel-title">{profile.carer ? "Their situation and treatment" : "Situation and treatment"}</h2>
         <div className="set-row"><span><strong>{profile.carer ? `Caring for ${profile.carerFor || "someone"}` : "For myself"}</strong>
-          <em>{(profile.situation || []).map((v) => SITUATIONS.find((x) => x.v === v)?.label).filter(Boolean).join(" · ") || "Not set"}</em></span>
+          <em>{BREAST ? "Breast cancer treatment" : (profile.situation || []).map((v) => SITUATIONS.find((x) => x.v === v)?.label).filter(Boolean).join(" · ") || "Not set"}</em></span>
           <button className="btn ghost" onClick={() => open("situation")}>Change</button></div>
         {(profile.situation || []).includes("cancer") && (<>
           <div className="set-row"><span><strong>Treatments</strong>
-            <em>{(profile.treatments || []).map((v) => TREATMENTS.find((x) => x.v === v)?.label).filter(Boolean).join(" · ") || "Not set"}</em></span></div>
+            <em>{(BREAST ? (profile.bcTx || []).map(bcLabel) : (profile.treatments || []).map((v) => TREATMENTS.find((x) => x.v === v)?.label)).filter(Boolean).join(" · ") || "Not set"}</em></span></div>
           {hasTx(profile, "rt_hn") && (
             <div className="field-row">
               <label className="field"><span>Radiotherapy start</span><input type="date" value={profile.rtStart || ""} onChange={(e) => set({ rtStart: e.target.value })} /></label>
@@ -109,13 +111,13 @@ export function Me({ profile, setProfile, prefs, setPrefs, open, onErase, about,
       </section>
 
       {about || <details className="panel about">
-        <summary><h2 className="panel-title">About Mouthkind</h2><Icon name="chev" size={18} /></summary>
+        <summary><h2 className="panel-title">About {APP_NAME}</h2><Icon name="chev" size={18} /></summary>
         <p><strong>How the checks work.</strong> The dry mouth assessment uses five questions from the Summated Xerostomia Inventory, a validated measure of dry mouth symptoms. The dry mouth and tooth decay risk checks are screening checks: they add up known risk factors from published research and guidelines (including CAMBRA), weighted by clinical judgement, and are not yet validated against saliva tests or dental examinations. Even the best-validated decay risk tools are only moderately accurate, so your dentist's examination comes first.</p>
         <p><strong>Where the advice comes from.</strong> Guidelines and studies are listed under "Sources" on each piece of advice.</p>
         <p><strong>Your privacy.</strong> Everything stays on this device. Nothing is sent anywhere unless you choose to share or back it up.</p>
       </details>}
 
-      <p className="foot-note">Mouthkind {__APP_VERSION__} · General information only, not a diagnosis. Talk to your dentist, GP or pharmacist about your results.</p>
+      <p className="foot-note">{APP_NAME} {__APP_VERSION__} · General information only, not a diagnosis. Talk to your dentist, GP or pharmacist about your results.</p>
     </div>
   );
 }
