@@ -22,7 +22,7 @@ export function Me({ profile, setProfile, prefs, setPrefs, open, onErase, about,
         <h2 className="panel-title">{profile.carer ? `About ${profile.firstName || "the person you care for"}` : "About you"}</h2>
         {profile.carer
           ? <div className="carer-note"><Icon name="info" size={18} /><p><b>These are their details, not yours.</b> The checks, results and plan are all about them.</p></div>
-          : <p className="soft-note tight">{ageNote || "Your age and gender are used in the questions, so they aren't asked again. All optional."}</p>}
+          : <p className="soft-note tight">{ageNote || (BREAST ? "Your age is used in the questions, so it isn't asked again. Optional." : "Your age and gender are used in the questions, so they aren't asked again. All optional.")}</p>}
         <div className="field-row">
           <label className="field"><span>{profile.carer ? "Their first name" : "First name"}</span>
             <input value={profile.firstName ?? profile.name ?? ""} onChange={(e) => set({ firstName: e.target.value, name: e.target.value, ...(profile.carer ? { carerFor: e.target.value } : {}) })} autoComplete={profile.carer ? "off" : "given-name"} /></label>
@@ -31,11 +31,11 @@ export function Me({ profile, setProfile, prefs, setPrefs, open, onErase, about,
         </div>
         <div className="field-row">
           <DateParts label={<>{profile.carer ? "Their date of birth" : "Date of birth"}{ageFrom(profile.dob) != null ? ` · ${ageFrom(profile.dob)} years` : ""}</>} value={profile.dob || ""} onChange={(dob) => set({ dob })} autoComplete="bday" />
-          <label className="field"><span>{profile.carer ? "Their gender" : "Gender"}</span>
+          {!BREAST && (<label className="field"><span>{profile.carer ? "Their gender" : "Gender"}</span>
             <select value={profile.gender || ""} onChange={(e) => set({ gender: e.target.value })}>
               <option value="">Choose…</option>
               {GENDERS.map((g) => <option key={g.v} value={g.v}>{g.label}</option>)}
-            </select></label>
+            </select></label>)}
         </div>
         {profile.carer && (
           <label className="field"><span>Your first name (carer, optional)</span>

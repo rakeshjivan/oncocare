@@ -2,6 +2,7 @@
 // Gender options follow the ABS Standard for Sex, Gender, Variations of Sex
 // Characteristics and Sexual Orientation Variables (2020), the accepted
 // Australian standard for inclusive data collection.
+import { BREAST } from "../variant.js";
 export const GENDERS = [
   { v: "woman", label: "Woman or female" },
   { v: "man", label: "Man or male" },
@@ -34,7 +35,8 @@ export function profileAnswers(profile = {}, now = new Date()) {
   if ((profile.situation || []).includes("cancer") && (profile.treatments || []).length) out.cancer = (profile.treatments || []).filter((t) => RISK_TX.includes(t));
   const band = ageBand(ageFrom(profile.dob, now));
   if (band) out.age = band;
-  const g = profile.gender;
+  // The breast cancer app doesn't ask: it assumes a woman (men are rarely affected).
+  const g = BREAST ? "woman" : profile.gender;
   if (g) out.sex = { woman: "f", man: "m", nonbinary: "nb", different: "diff" }[g] || "x";
   return out;
 }

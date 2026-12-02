@@ -79,9 +79,9 @@ test("age and gender from Me replace those questions", () => {
   assert.equal(ageFrom("1958-11-19", now), 67);
   assert.equal(ageBand(67), "65");
   assert.deepEqual(profileAnswers({ dob: "1958-11-19", gender: "woman" }, now), { age: "65", sex: "f" });
-  assert.deepEqual(profileAnswers({ gender: "nonbinary" }, now), { sex: "nb" });
-  assert.deepEqual(profileAnswers({ gender: "none" }, now), { sex: "x" });
-  assert.deepEqual(profileAnswers({}, now), {});
+  // Breast cancer app: gender isn't asked; it's always taken as a woman.
+  assert.deepEqual(profileAnswers({ gender: "nonbinary" }, now), { sex: "f" });
+  assert.deepEqual(profileAnswers({}, now), { sex: "f" });
 });
 
 test("pregnancy and menopause show only where they can apply; vomiting brings acid advice", () => {
